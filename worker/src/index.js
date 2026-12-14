@@ -48,8 +48,21 @@ function toBase64(buffer) {
   return btoa(binary);
 }
 
-export default {
-  async fetch(request, env) {
+function setupPage(reason) {
+  return html(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>توصيله — ناقص إعداد</title>
+<style>body{font-family:"Noto Sans Arabic",system-ui,sans-serif;background:#f2f4f6;margin:0;padding:28px 18px;color:#0f172a;line-height:1.8}
+.card{max-width:520px;margin:0 auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 1px 3px rgba(16,24,40,.08)}
+h1{font-size:20px;margin:0 0 6px}.muted{color:#667085;font-size:13px}ol{padding-inline-start:20px;font-size:14px}
+code{background:#f2f4f7;padding:2px 6px;border-radius:6px;font-size:13px}</style></head><body>
+<div class="card"><h1>الموقع اترفع، بس قاعدة البيانات مش مربوطة</h1>
+<p class="muted">الخطأ: ${V.esc(reason)}</p>
+<ol><li>افتح الـ Worker في داشبورد Cloudflare</li><li>Settings → Bindings → Add → D1 database</li>
+<li>Variable name: <code>DB</code> — واختار قاعدة <code>tawsila</code></li><li>Save ثم Deploy</li></ol>
+<p class="muted">بعد كده الصفحة دي هتبقى الموقع على طول.</p></div></body></html>`, 500);
+}
+
+async function handle(request, env) {
     await ensureSchema(env);
     const url = new URL(request.url);
     const p = url.pathname;
@@ -327,5 +340,17 @@ export default {
     }
 
     return notFound();
+}
+
+export default {
+  async fetch(request, env) {
+    try {
+      return await handle(request, env);
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      console.error('worker error', msg);
+      if (!env || !env.DB) return setupPage('قاعدة البيانات (DB) مش موجودة في الـ bindings');
+      return setupPage(msg);
+    }
   },
 };
