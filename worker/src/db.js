@@ -52,6 +52,10 @@ const SCHEMA = [
     mime TEXT NOT NULL,
     data TEXT NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS meta (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS wallet_tx (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     driver_id INTEGER NOT NULL,
@@ -79,6 +83,21 @@ const SEED_DRIVERS = [
 ];
 
 let ready = null;
+let cachedSecret = null;
+
+export async function sessionSecret(env) {
+  if (cachedSecret) return cachedSecret;
+  const row = await env.DB.prepare("SELECT value FROM meta WHERE key = 'session_secret'").first();
+  if (row && row.value) {
+    cachedSecret = row.value;
+    return cachedSecret;
+  }
+  const fresh = (crypto.randomUUID() + crypto.randomUUID()).replace(/-/g, '');
+  await env.DB.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES ('session_secret', ?)").bind(fresh).run();
+  const again = await env.DB.prepare("SELECT value FROM meta WHERE key = 'session_secret'").first();
+  cachedSecret = again ? again.value : fresh;
+  return cachedSecret;
+}
 
 export function ensureSchema(env) {
   if (!ready) {

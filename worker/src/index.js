@@ -1,4 +1,4 @@
-import { CATEGORIES, ensureSchema, q, calc } from './db.js';
+import { CATEGORIES, ensureSchema, q, calc, sessionSecret } from './db.js';
 import { CSS } from './style.js';
 import { makeCookie, getSession, clearCookie } from './auth.js';
 import * as V from './views.js';
@@ -54,7 +54,7 @@ export default {
     const url = new URL(request.url);
     const p = url.pathname;
     const method = request.method;
-    const secret = env.SESSION_SECRET || 'dev-secret-change-me';
+    const secret = env.SESSION_SECRET || (await sessionSecret(env));
     const secure = url.protocol === 'https:';
     const ADMIN_PASSWORD = env.ADMIN_PASSWORD || '';
     const DEMO = env.DEMO_MODE !== '0';
