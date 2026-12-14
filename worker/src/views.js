@@ -43,7 +43,7 @@ const STATUS = {
   delivered: { label: 'اتوصل', cls: 'delivered' },
 };
 
-const DEMO_BANNER = `<div class="demo-bar">نسخة تجريبية للتجربة بس · البيانات بتتمسح · متحطش بيانات أو صور روشتة حقيقية</div>`;
+const DEMO_BANNER = `<div class="demo-bar">نسخة تجريبية للتجربة بس · البيانات بتتحفظ في قاعدة بيانات · متحطش بيانات أو صور روشتة حقيقية</div>`;
 
 function layout({ title, body, top = true, driver = null, demo = true }) {
   return `<!doctype html>
