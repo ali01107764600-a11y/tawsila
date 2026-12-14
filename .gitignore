@@ -1,0 +1,5 @@
+data/*.db
+data/*.db-*
+uploads/*
+!uploads/.gitkeep
+node_modules

@@ -1,0 +1,12 @@
+{
+  "name": "tawsila",
+  "version": "1.0.0",
+  "private": true,
+  "description": "توصيله — توصيل محلي في انشاص الرمل",
+  "engines": {
+    "node": ">=22.5.0 <25"
+  },
+  "scripts": {
+    "start": "node start.js"
+  }
+}
